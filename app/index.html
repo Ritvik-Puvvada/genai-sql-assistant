@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GenAI SQL Assistant</title>
+<style>
+  body { font: 16px/1.5 system-ui, sans-serif; max-width: 680px; margin: 48px auto; padding: 0 16px; color: #1c2430; }
+  form { display: flex; gap: 8px; }
+  input { flex: 1; min-width: 0; font: inherit; padding: 10px; border: 1px solid #8a94a3; border-radius: 6px; }
+  button { font: inherit; padding: 10px 18px; border: 0; border-radius: 6px; background: #1f5fbf; color: #fff; }
+  button:disabled { opacity: .6; }
+  pre { background: #f2f4f7; padding: 12px; border-radius: 6px; white-space: pre-wrap; overflow-wrap: anywhere; }
+</style>
+</head>
+<body>
+<h1>Ask your video data</h1>
+<form id="form">
+  <input id="question" aria-label="Question" required minlength="3" maxlength="500"
+         value="Which workspace has the lowest publish rate?">
+  <button id="button">Ask</button>
+</form>
+<p id="answer" role="status"></p>
+<details id="details" hidden><summary>SQL used</summary><pre id="sql"></pre></details>
+<script>
+const $ = id => document.getElementById(id);
+$("form").onsubmit = async event => {
+  event.preventDefault();
+  $("button").disabled = true; $("details").hidden = true; $("answer").textContent = "Thinking...";
+  try {
+    const response = await fetch("/ask", {method: "POST", headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({question: $("question").value})});
+    const body = await response.json();
+    $("answer").textContent = response.ok ? body.answer : body.detail;
+    if (body.sql) { $("sql").textContent = body.sql; $("details").hidden = false; }
+  } catch { $("answer").textContent = "The server could not be reached."; }
+  $("button").disabled = false;
+};
+</script>
+</body>
+</html>

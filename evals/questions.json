@@ -1,0 +1,17 @@
+[
+  {"question": "What is the publish rate of each workspace?", "kpi": "Publish Conversion Rate (PCR)", "sql": "SELECT workspace, ROUND(100.0*SUM(CASE WHEN is_published THEN 1 ELSE 0 END)/COUNT(*),2) FROM videos GROUP BY 1"},
+  {"question": "Which workspace has the most videos stuck without being published? Give the workspace and the count.", "kpi": "Publish Backlog", "sql": "SELECT workspace, COUNT(*) c FROM videos WHERE NOT is_published GROUP BY 1 ORDER BY c DESC LIMIT 1"},
+  {"question": "Compare the engagement rate of Youtube and Instagram.", "kpi": "Engagement Rate", "sql": "SELECT platform, ROUND(100.0*SUM(likes+comments+shares)/SUM(impressions),2) FROM videos WHERE platform IS NOT NULL GROUP BY 1"},
+  {"question": "What is the average CTR for each traffic source?", "kpi": "Average Click-Through Rate (CTR)", "sql": "SELECT traffic_source, ROUND(AVG(ctr_percentage),2) FROM videos WHERE traffic_source IS NOT NULL GROUP BY 1"},
+  {"question": "Which language has better average retention? Show both languages.", "kpi": "Average Retention", "sql": "SELECT language, ROUND(AVG(avg_view_percentage),2) FROM videos GROUP BY 1"},
+  {"question": "What is the reach multiplier of published videos for each output type?", "kpi": "Reach Multiplier", "sql": "SELECT output_type, ROUND(SUM(impressions)/(SUM(video_duration_sec)/3600.0),2) FROM videos WHERE is_published GROUP BY 1"},
+  {"question": "How many minutes of watch time does it take to gain one subscriber on each platform?", "kpi": "Subscriber Cost", "sql": "SELECT platform, ROUND(60.0*SUM(total_watch_time_hours)/SUM(subscribers_gained),2) FROM videos WHERE platform IS NOT NULL GROUP BY 1"},
+  {"question": "How many videos were uploaded per month in 2025? Ignore missing dates.", "kpi": "Monthly Upload Volume", "sql": "SELECT DATE_TRUNC('month', upload_date), COUNT(*) FROM videos WHERE YEAR(upload_date)=2025 GROUP BY 1"},
+  {"question": "How many hours of source footage did each editor upload?", "kpi": "Source Hours", "sql": "SELECT uploaded_by, ROUND(SUM(video_duration_sec)/3600.0,2) FROM videos GROUP BY 1"},
+  {"question": "What percentage of rows have a blank upload date?", "kpi": "Missing Date Rate", "sql": "SELECT ROUND(100.0*SUM(CASE WHEN upload_date IS NULL THEN 1 ELSE 0 END)/COUNT(*),2) FROM videos"},
+  {"question": "How many videos are there in total?", "sql": "SELECT COUNT(*) FROM videos"},
+  {"question": "How many Hindi videos were published on Instagram?", "sql": "SELECT COUNT(*) FROM videos WHERE language='Hindi' AND platform='Instagram'"},
+  {"question": "What are the ids and likes of the 5 most liked videos?", "sql": "SELECT video_id, likes FROM videos ORDER BY likes DESC NULLS LAST LIMIT 5"},
+  {"question": "Which input types have more than 600 videos? Show the count.", "sql": "SELECT input_type, COUNT(*) FROM videos GROUP BY 1 HAVING COUNT(*)>600"},
+  {"question": "What is the total number of impressions for WS-SPORTS-LIVE?", "sql": "SELECT SUM(impressions) FROM videos WHERE workspace='WS-SPORTS-LIVE'"}
+]

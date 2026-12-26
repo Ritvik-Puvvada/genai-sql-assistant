@@ -1,0 +1,17 @@
+name: CI
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.11", cache: pip}
+      - run: pip install -r requirements-dev.txt
+      - run: python -m pytest -q
+      - run: python -m evals.run --retrieval-only
+      - name: Build the Docker image and check that it starts
+        run: |
+          docker build -t sql-assistant .
+          docker run -d -p 8080:8080 --name api sql-assistant
+          curl --retry 20 --retry-delay 2 --retry-all-errors -fsS localhost:8080/health || (docker logs api && exit 1)

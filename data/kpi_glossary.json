@@ -1,0 +1,12 @@
+[
+  {"name": "Publish Conversion Rate (PCR)", "meaning": "Percentage of uploaded videos that were published.", "also_called": "publish rate, conversion, went live", "sql": "ROUND(100.0 * SUM(CASE WHEN is_published THEN 1 ELSE 0 END) / COUNT(*), 2)"},
+  {"name": "Publish Backlog", "meaning": "Number of uploaded videos that were never published.", "also_called": "stuck, unpublished, pending, waiting videos", "sql": "SUM(CASE WHEN NOT is_published THEN 1 ELSE 0 END)"},
+  {"name": "Engagement Rate", "meaning": "Likes, comments and shares per 100 impressions.", "also_called": "interaction rate, engaging, audience reaction", "sql": "ROUND(100.0 * SUM(likes + comments + shares) / NULLIF(SUM(impressions), 0), 2)"},
+  {"name": "Average Click-Through Rate (CTR)", "meaning": "Average percentage of people who clicked after seeing the video.", "also_called": "clicks, clicked", "sql": "ROUND(AVG(ctr_percentage), 2)"},
+  {"name": "Average Retention", "meaning": "Average percentage of a video that viewers watched.", "also_called": "watched till the end, view percentage, holding attention", "sql": "ROUND(AVG(avg_view_percentage), 2)"},
+  {"name": "Reach Multiplier", "meaning": "Impressions earned per hour of source video.", "also_called": "reach per hour of content, efficiency of source footage", "sql": "ROUND(SUM(impressions) / NULLIF(SUM(video_duration_sec) / 3600.0, 0), 2)"},
+  {"name": "Subscriber Cost", "meaning": "Minutes of watch time needed to gain one subscriber. Lower is better.", "also_called": "watch time per new subscriber, minutes per follower", "sql": "ROUND(60.0 * SUM(total_watch_time_hours) / NULLIF(SUM(subscribers_gained), 0), 2)"},
+  {"name": "Monthly Upload Volume", "meaning": "Number of videos uploaded in each calendar month.", "also_called": "upload trend, uploads over time, per month", "sql": "DATE_TRUNC('month', upload_date) AS month, COUNT(*)"},
+  {"name": "Source Hours", "meaning": "Total hours of source video uploaded.", "also_called": "footage length, total duration, hours of content", "sql": "ROUND(SUM(video_duration_sec) / 3600.0, 2)"},
+  {"name": "Missing Date Rate", "meaning": "Percentage of rows with no upload date.", "also_called": "data quality, incomplete, blank dates", "sql": "ROUND(100.0 * SUM(CASE WHEN upload_date IS NULL THEN 1 ELSE 0 END) / COUNT(*), 2)"}
+]
