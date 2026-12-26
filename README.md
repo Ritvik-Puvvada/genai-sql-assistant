@@ -6,6 +6,28 @@ runs it and explains the result.
 This is a group project. It is a smaller, focused version of the assistant inside our
 [MediaFlowAI](https://github.com/wildcraft958/MediaFlowAI) dashboard, built for the Frammer AI case.
 
+## Results
+
+| What was checked | Result |
+|---|---|
+| Unsafe queries blocked (delete, update, reading files and more) | **16 of 16** |
+| Right KPI definition found in the top 3 | **10 of 10** questions |
+| Automated tests passed | **30 of 30** |
+
+These checks run without Gemini. The accuracy of real Gemini answers is measured separately on 15 questions with
+`python -m evals.run`.
+
+**Questions in the evaluation set and their correct answers**
+
+| Question | Correct answer |
+|---|---|
+| What is the publish rate of each workspace? | Digital News 92.17%, Entertainment 82.01%, Tech Analysis 68.01%, Lifestyle 52.02%, Sports Live 37.97% |
+| Which workspace has the most videos stuck without being published? | Sports Live, with 557 videos |
+| Compare the engagement rate of Youtube and Instagram. | Instagram 9.28%, Youtube 5.36% |
+| Which language has better average retention? | Hindi 51.49%, English 50.82% |
+
+The data is synthetic, so these numbers show what the assistant can answer. They are not real business findings.
+
 ## How it works
 
 ```
@@ -54,6 +76,7 @@ Deploy to Google Cloud Run. Store the key in Secret Manager under the name `gemi
 
 ```bash
 gcloud run deploy sql-assistant --source . --port 8080 --region us-central1 \
+  --memory 1Gi --max-instances 1 \
   --set-secrets GOOGLE_API_KEY=gemini-key:latest
 ```
 

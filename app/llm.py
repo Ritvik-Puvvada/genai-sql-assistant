@@ -10,7 +10,7 @@ load_dotenv()
 @lru_cache
 def _model():
     from langchain_google_genai import ChatGoogleGenerativeAI
-    return ChatGoogleGenerativeAI(model=os.getenv("GEMINI_MODEL", "gemini-3.7-flash"), temperature=0)
+    return ChatGoogleGenerativeAI(model=os.getenv("GEMINI_MODEL", "gemini-3.6-flash"), temperature=0)
 
 
 def ask_llm(prompt):
