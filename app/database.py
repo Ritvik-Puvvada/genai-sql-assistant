@@ -22,7 +22,12 @@ upload_date DATE (some are NULL)
 video_duration_sec DOUBLE
 The next columns are NULL for unpublished videos:
 avg_view_percentage, ctr_percentage, impressions, likes, comments, shares,
-subscribers_gained, total_watch_time_hours (all DOUBLE)"""
+subscribers_gained, total_watch_time_hours (all DOUBLE)
+
+Words people use:
+- "editor", "creator" or "uploader" means uploaded_by
+- "team" or "channel" means workspace
+- "largest" or "top" editor means the most published videos, unless the question names another measure"""
 
 
 def connect():

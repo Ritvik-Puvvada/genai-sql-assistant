@@ -1,18 +1,46 @@
-"""Measure the assistant on 15 questions with known correct SQL.
+"""Measure the assistant on 30 questions: 27 with known correct SQL, and
+3 that the data cannot answer, where the right reply is to say so.
+
+The final "explain" step is skipped, because only the query result is scored.
 
 python -m evals.run --retrieval-only   free, no API key: is the right KPI in the top 3?
 python -m evals.run                    needs GOOGLE_API_KEY: is the query result correct?
 """
 import json
 import sys
+import time
 from datetime import date, datetime
 from pathlib import Path
 
-from app.agent import ask
+from app.agent import agent
 from app.database import run_query
+from app.llm import is_limit_error
 from app.retriever import retrieve
 
 CASES = json.loads(Path(__file__).with_name("questions.json").read_text())
+
+
+def ask(question):
+    """Run the agent, but stop before it spends a Gemini call on the explanation."""
+    return agent.invoke({"question": question}, interrupt_before=["explain"])
+
+
+def is_correct(case, result):
+    if case["sql"] is None:
+        return result["sql"] == "" and result.get("rows") is None
+    return same_result(run_query(case["sql"]), result.get("rows"))
+
+
+def ask_with_wait(question, tries=4):
+    """Wait a minute and try again when the free Gemini limit is reached."""
+    for attempt in range(tries):
+        try:
+            return ask(question)
+        except Exception as error:
+            if not is_limit_error(error) or attempt == tries - 1:
+                raise
+            print("Gemini limit reached, waiting 60 seconds...", flush=True)
+            time.sleep(60)
 
 
 def clean(value):
@@ -53,8 +81,8 @@ if __name__ == "__main__":
     if "--retrieval-only" not in sys.argv:
         correct = 0
         for case in CASES:
-            result = ask(case["question"])
-            ok = same_result(run_query(case["sql"]), result["rows"])
+            result = ask_with_wait(case["question"])
+            ok = is_correct(case, result)
             correct += ok
-            print("PASS" if ok else "FAIL", case["question"], "" if ok else f"\n     {result['sql']}")
+            print("PASS" if ok else "FAIL", case["question"], "" if ok else f"\n     {result['sql']}", flush=True)
         print(f"Correct answers: {correct}/{len(CASES)}")

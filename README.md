@@ -10,12 +10,13 @@ This is a group project. It is a smaller, focused version of the assistant insid
 
 | What was checked | Result |
 |---|---|
+| Correct answers from Gemini 3.5 Flash-Lite | **30 of 30** questions |
 | Unsafe queries blocked (delete, update, reading files and more) | **16 of 16** |
-| Right KPI definition found in the top 3 | **10 of 10** questions |
-| Automated tests passed | **30 of 30** |
+| Right KPI definition found in the top 3 | **13 of 14** questions |
+| Automated tests passed | **33 of 33** |
 
-These checks run without Gemini. The accuracy of real Gemini answers is measured separately on 15 questions with
-`python -m evals.run`.
+The Gemini score comes from one run of `python -m evals.run`. We wrote the questions ourselves, for one table, so it is a
+quick check and not proof that every question will work. The other checks run without Gemini.
 
 **Questions in the evaluation set and their correct answers**
 
@@ -41,7 +42,8 @@ question -> find KPI definitions -> write SQL -> check SQL -> run SQL -> explain
 - **LangGraph:** controls the steps. If a query fails, the error goes back to Gemini so it can fix the query.
 - **Guardrails:** the SQL is parsed, and only one `SELECT` on the `videos` table is allowed.
 - **Database limits:** no file or internet access, at most 200 rows and 10 seconds per query.
-- **Evaluation:** 15 questions with known correct SQL measure how often the assistant is right.
+- **Evaluation:** 30 questions with known answers measure how often the assistant is right. Three of them
+  cannot be answered from the data, to check that it says so instead of guessing.
 
 ## Run it
 

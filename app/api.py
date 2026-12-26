@@ -7,6 +7,7 @@ from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
 
 from app.agent import ask
+from app.llm import is_limit_error
 
 app = FastAPI(title="GenAI SQL Assistant")
 
@@ -29,6 +30,8 @@ def health():
 def ask_question(body: Question):
     try:
         return ask(body.question)
-    except Exception:
+    except Exception as error:
         logging.exception("Question failed")
-        raise HTTPException(502, "The AI model is not available. Check GOOGLE_API_KEY and the server log.")
+        if is_limit_error(error):
+            raise HTTPException(429, "The free Gemini limit is reached. Wait a minute and try again.")
+        raise HTTPException(502, "Gemini did not answer. Try again, or check GOOGLE_API_KEY and the server log.")

@@ -7,7 +7,8 @@ from app import database, llm
 from app.agent import ask
 from app.api import app
 from app.guardrails import check_sql
-from evals.run import CASES, retrieval_score, same_result
+from evals import run as evaluation
+from evals.run import CASES, ask_with_wait, is_correct, retrieval_score, same_result
 
 GOOD_SQL = "SELECT COUNT(*) AS total FROM videos"
 
@@ -118,8 +119,41 @@ def test_api(script):
     assert client.post("/ask", json={"question": "How many videos?"}).status_code == 502
 
 
+def test_limit_error_is_explained(monkeypatch):
+    def limited(prompt):
+        raise RuntimeError("429 RESOURCE_EXHAUSTED")
+    monkeypatch.setattr(llm, "ask_llm", limited)
+    response = TestClient(app).post("/ask", json={"question": "How many videos?"})
+    assert response.status_code == 429 and "limit" in response.json()["detail"]
+
+
+def test_evaluation_waits_when_limited(monkeypatch):
+    waits, replies = [], [RuntimeError("429"), {"rows": []}]
+
+    def flaky(question):
+        reply = replies.pop(0)
+        if isinstance(reply, Exception):
+            raise reply
+        return reply
+    monkeypatch.setattr("evals.run.ask", flaky)
+    monkeypatch.setattr("evals.run.time.sleep", waits.append)
+    assert ask_with_wait("How many videos?") == {"rows": []} and waits == [60]
+
+
+def test_evaluation_scores_without_the_explain_step(script):
+    prompts = script(GOOD_SQL)
+    result = evaluation.ask("How many videos are there?")
+    assert len(prompts) == 1 and is_correct({"sql": GOOD_SQL}, result)
+    assert not is_correct({"sql": None}, result)
+    script("CANNOT_ANSWER")
+    assert is_correct({"sql": None}, evaluation.ask("Who is the prime minister?"))
+    script(*["DROP TABLE videos"] * 3)
+    assert not is_correct({"sql": None}, evaluation.ask("Who is the prime minister?"))
+
+
 def test_evaluation_set():
-    for case in CASES:
+    assert len(CASES) == 30
+    for case in [c for c in CASES if c["sql"]]:
         assert check_sql(case["sql"]) is None
         rows = database.run_query(case["sql"])
         assert rows and same_result(rows, rows[::-1]), case["question"]
